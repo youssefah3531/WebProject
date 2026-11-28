@@ -6,6 +6,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
     <title>ِAdmin Dashboard</title>
+    <script src="storage.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        
+        document.addEventListener("DOMContentLoaded", function () {
+            if (typeof Auth !== "undefined") {
+                Auth.requireAuth("admin");
+            }
+     });
+</script>
 </head>
 
 <body>
@@ -87,6 +97,7 @@
             
         </div>
     </footer>
+    <script src="nav.js"></script>
 </body>
 
 </html>

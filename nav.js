@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", function () {
         linksContainer.innerHTML = `
             <li><a href="index.html">Home</a></li>
             <li><a href="admin.html">Manage Books</a></li>
-            <li><a href="book-form.html">Add Book</a></li>
+            <li><a href="add-book.html">Add Book</a></li>
             <li><a href="#" id="logoutBtn">Logout</a></li>
         `;
     }
