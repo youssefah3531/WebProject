@@ -6,7 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
     <title>Book Details | Library</title>
-    <script src="storage.js"></script>
+    <script src="storage.js" defer></script>
+    <script src="book-details.js" defer></script>
 </head>
 
 <body>
@@ -22,64 +23,7 @@
     </header>
 
     <main class="details-page">
-        <section class="details-card">
-            <div class="book-cover">Programming 1</div>
-
-            <div class="details-info">
-                <h1>Programming 1</h1>
-                <span class="status-badge available">Available</span>
-
-                <dl class="meta-list">
-                    <div class="meta-row">
-                        <dt>Author</dt>
-                        <dd>Youssef Ahmed</dd>
-                    </div>
-                    <div class="meta-row">
-                        <dt>Category</dt>
-                        <dd>Programming</dd>
-                    </div>
-                </dl>
-
-                <div class="description">
-                    <h2>Description</h2>
-                    <p>A beginner-friendly introduction to programming concepts: variables, conditions, loops, functions and problem solving step by step.</p>
-                </div>
-
-                <button class="borrow-button" type="button">Borrow</button>
-            </div>
-        </section>
-
-        <section class="details-card">
-            <div class="book-cover">C++</div>
-
-            <div class="details-info">
-                <h1>C++</h1>
-                <span class="status-badge borrowed">Borrowed</span>
-
-                <dl class="meta-list">
-                    <div class="meta-row">
-                        <dt>Author</dt>
-                        <dd>Moataz Mohammed</dd>
-                    </div>
-                    <div class="meta-row">
-                        <dt>Category</dt>
-                        <dd>Programming</dd>
-                    </div>
-                </dl>
-
-                <div class="description">
-                    <h2>Description</h2>
-                    <p>Covers the C++ language from the basics to pointers, classes and memory management, with practical exercises in every chapter.</p>
-                </div>
-
-                <div class="status-note">
-                    <strong>This book is currently borrowed.</strong>
-                    It can't be borrowed again until another member returns it.
-                </div>
-            </div>
-        </section>
-
-        <p class="catalog-link"><a href="books.html">← Back to the book catalog</a></p>
+        <!-- Content will be dynamically loaded by book-details.js -->
     </main>
     <footer>
         <div class="foot">
@@ -89,7 +33,6 @@
                 <a href="http://www.facebook.com">Facebook</a>
                 <a href="mailto:youssefah3531@gmail.com">Gmail</a>
             </div>
-            
         </div>
     </footer>
     <script src="nav.js"></script>
