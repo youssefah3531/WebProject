@@ -1011,3 +1011,25 @@ border-color: #e6c98a ;
 .buttons button:hover{
     background-color: #f0d9a5;
 }
+
+
+
+.results-count {
+    text-align: center;
+    color: #c9c5c5;
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.catalogue-empty {
+    margin-top: 60px;
+    margin-bottom: 60px;
+}
+
+.catalogue-empty[hidden] {
+    display: none;
+}
+
+.cards[hidden] {
+    display: none;
+}
