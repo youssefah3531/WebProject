@@ -5,90 +5,66 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
-    <title>ِAdmin Dashboard</title>
-    <script src="storage.js"></script>
-    <script src="auth.js"></script>
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            if (typeof Auth !== "undefined") {
-                Auth.requireAuth("admin");
-            }
-        });
-    </script>
+    <title>Add Book - Admin Dashboard</title>
 </head>
 
 <body>
     <header>
         <nav class="navbar">
             <a href="index.html" class="logo">Book Store</a>
-            <ul class="Links">
-                <li><a href="index.html">Home</a></li>
-                <li><a href="admin.html">Dashboard</a></li>
-            </ul>
+            <ul class="Links"></ul>
         </nav>
     </header>
-<main class="add-main">
 
-    <div class="add-card">
+    <main class="add-main">
+        <div class="add-card">
+            <h2>Add New Book</h2>
+            <p>Fill in the book information below</p>
 
-        <h2>Add New Book</h2>
-        <p>Fill in the book information below</p>
+            <p id="formMessage" class="admin-message" hidden></p>
 
-        <form>
+            <form id="bookForm" data-mode="add">
+                <div class="form-content">
+                    <div class="book-info">
+                        <label for="bookTitle">Book Title *</label>
+                        <input type="text" id="bookTitle" placeholder="Enter book title"
+                            required minlength="2" maxlength="100">
 
-            <div class="form-content">
+                        <label for="bookAuthor">Author *</label>
+                        <input type="text" id="bookAuthor" placeholder="Enter author name"
+                            required pattern="[A-Za-z\s.\-]+"
+                            title="Author name can contain letters, spaces, dots, and hyphens only.">
 
-                <div class="book-info">
+                        <label for="bookCategory">Category *</label>
+                        <select id="bookCategory" required>
+                            <option value="">-- Select Category --</option>
+                            <option value="Programming">Programming</option>
+                            <option value="Self-help">Self-help</option>
+                            <option value="Fantasy">Fantasy</option>
+                            <option value="Science">Science</option>
+                            <option value="History">History</option>
+                            <option value="Fiction">Fiction</option>
+                        </select>
 
-                    <label>Book Title</label>
-                    <input type="text" placeholder="Enter book title">
-
-                    <label>Author</label>
-                    <input type="text" placeholder="Enter author name">
-
-                    <label>Category</label>
-                    <input type="text" placeholder="Enter category">
-
-                    <label>Description</label>
-                    <textarea placeholder="Write book description"></textarea>
-
-                </div>
-
-                <div class="add-book-cover">
-
-                    <label>Book Cover</label>
-
-                    <div class="image-box">
-                        <span>Choose an image</span>
+                        <label for="bookDescription">Description *</label>
+                        <textarea id="bookDescription" placeholder="Write book description (at least 20 characters)"
+                            required minlength="20" maxlength="500"></textarea>
                     </div>
 
-                    <input type="file" accept="image/*">
-
                 </div>
 
-            </div>
-
-            <div class="buttons">
-                <a href="admin.html">Cancel</a>
-                <button type="submit">Add Book</button>
-            </div>
-
-        </form>
-
-    </div>
-    <footer>
-        <div class="foot">
-            <a href="index.html" class="logofoot">Book Store</a>
-            <div class="contact">
-                <p>contact us: </p>
-                <a href="http://www.facebook.com">Facebook</a>
-                <a href="mailto:youssefah3531@gmail.com">Gmail</a>
-            </div>
-            
+                <div class="buttons">
+                    <a href="admin.html">Cancel</a>
+                    <button type="submit">Add Book</button>
+                </div>
+            </form>
         </div>
-    </footer>
-</main>
+    </main>
+
+    <script src="storage.js"></script>
+    <script src="auth.js"></script>
     <script src="nav.js"></script>
+    <script src="book-form.js"></script>
 </body>
 
 </html>

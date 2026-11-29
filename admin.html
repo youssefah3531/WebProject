@@ -5,99 +5,59 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
-    <title>ِAdmin Dashboard</title>
-    <script src="storage.js"></script>
-    <script src="auth.js"></script>
-    <script>
-        
-        document.addEventListener("DOMContentLoaded", function () {
-            if (typeof Auth !== "undefined") {
-                Auth.requireAuth("admin");
-            }
-     });
-</script>
+    <title>Admin Dashboard</title>
 </head>
 
 <body>
     <header>
         <nav class="navbar">
             <a href="index.html" class="logo">Book Store</a>
-            <ul class="Links">
-                <li><a href="index.html">Home</a></li>
-            </ul>
+            <ul class="Links"></ul>
         </nav>
     </header>
-<main class="dashboard">
-    <h1>Books List</h1>
-    
-    <div class="controls">
-        <input type="search" placeholder="Search books...">
-        <a href="add-book.html" class="add-btn"> Add New Book +</a>
-    </div>
 
-    <div>
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Book ID</th>
-                <th>Book name</th>
-                <th>Category</th>
-                <th>Author</th>
-                <th>Status</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                    <td>#1001</td>
-                    <td>Clean Code</td>
-                    <td>Programming</td>
-                    <td>Robert C. Martin</td>
-                    <td><span class="available">Available</span></td>
-                    <td>
-                        <a href="edit-book.html">Edit</a>
-                        <button type="button">Delete</button>
-                    </td>
-            </tr>
-                <tr>
-                    <td>#1002</td>
-                    <td>Atomic Habits</td>
-                    <td>Self-help</td>
-                    <td>James Clear</td>
-                    <td><span class="borrowed">Borrowed</span></td>
-                    <td>
-                        <a href="edit-book.html">Edit</a>
-                        <button type="button">Delete</button>
-                    </td>
-            </tr>
-        <tr>
-                    <td>#1003</td>
-                    <td>The Hobbit</td>
-                    <td>Fantasy</td>
-                    <td>J.R.R. Tolkien</td>
-                    <td><span class="borrowed">Borrowed</span></td>
-                    <td>
-                        <a href="edit-book.html">Edit</a>
-                        <button type="button">Delete</button>
-                    </td>
+    <main class="dashboard">
+        <h1>Books List</h1>
 
-        </tr>
-        </tbody>
-    </table>
-</div>
-</main>
-    <footer>
-        <div class="foot">
-            <a href="index.html" class="logofoot">Book Store</a>
-            <div class="contact">
-                <p>contact us: </p>
-                <a href="http://www.facebook.com">Facebook</a>
-                <a href="mailto:youssefah3531@gmail.com">Gmail</a>
-            </div>
-            
+        <div class="controls">
+            <input type="search" id="adminSearch" placeholder="Search books by title, author, category, or ID...">
+            <a href="add-book.html" class="add-btn">Add New Book +</a>
         </div>
-    </footer>
+
+        <!-- رسالة بتظهر لو حاولت تمسح كتاب مستعار أو بعد نجاح عملية -->
+        <p id="adminMessage" class="admin-message" hidden></p>
+
+        <div id="tableContainer">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Book ID</th>
+                        <th>Book Title</th>
+                        <th>Category</th>
+                        <th>Author</th>
+                        <th>Status</th>
+                        <th>Borrower</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="booksTableBody">
+                    <!-- JavaScript هيملى الصفوف هنا تلقائياً -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- رسالة لو مفيش كتب خالص أو مفيش نتائج بحث -->
+        <div id="emptyState" class="empty-state" hidden>
+            <h2>No Books Found</h2>
+            <p>There are no books to display right now.</p>
+            <a href="add-book.html">Add First Book</a>
+        </div>
+    </main>
+
+    <script src="storage.js"></script>
+    <script src="auth.js"></script>
     <script src="nav.js"></script>
+    <script src="admin.js"></script>
 </body>
 
 </html>
