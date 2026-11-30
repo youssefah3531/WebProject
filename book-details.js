@@ -18,14 +18,17 @@ document.addEventListener("DOMContentLoaded", function () {
     const detailsContainer = document.querySelector(".details-page");
     if (!detailsContainer) return;
 
+    const status = String(book.status || "").toLowerCase();
+    const isAvailable = status === "available";
+
     detailsContainer.innerHTML = `
         <section class="details-card">
             <div class="book-cover">${book.title}</div>
 
             <div class="details-info">
                 <h1>${book.title}</h1>
-                <span class="status-badge ${book.status === "available" ? "available" : "borrowed"}">
-                    ${book.status === "available" ? "Available" : "Borrowed"}
+                <span class="status-badge ${isAvailable ? "available" : "borrowed"}">
+                    ${isAvailable ? "Available" : "Borrowed"}
                 </span>
 
                 <dl class="meta-list">
@@ -63,7 +66,10 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 function renderActionArea(book, currentUser) {
-    if (book.status === "available") {
+    const status = String(book.status || "").toLowerCase();
+    const isAvailable = status === "available";
+
+    if (isAvailable) {
         if (currentUser) {
             return `<button class="borrow-button" type="button">Borrow</button>`;
         } else {
@@ -75,7 +81,7 @@ function renderActionArea(book, currentUser) {
             `;
         }
     } else {
-        if (currentUser && String(book.borrowerId) === String(currentUser.id)) {
+        if (currentUser && String(book.borrowerId || book.borrowedBy) === String(currentUser.id)) {
             return `
                 <button class="return-button borrow-button" type="button">Return</button>
             `;
@@ -101,13 +107,16 @@ function handleBorrow() {
     }
 
     const book = Storage.getBookById(bookId);
-    if (!book || book.status !== "available") {
+    const status = String(book.status || "").toLowerCase();
+
+    if (!book || status !== "available") {
         alert("This book is not available for borrowing.");
         return;
     }
 
     book.status = "borrowed";
-    book.borrowerId = currentUser.id;
+    book.borrowedBy = currentUser.id; // Changed from borrowerId to borrowedBy to match admin.js
+    book.borrowerId = currentUser.id; // Keep both for safety
     book.borrowDate = new Date().toISOString().split("T")[0];
 
     if (Storage.updateBook(book)) {
@@ -129,17 +138,21 @@ function handleReturn() {
     }
 
     const book = Storage.getBookById(bookId);
-    if (!book || book.status !== "borrowed") {
+    const status = String(book.status || "").toLowerCase();
+
+    if (!book || status !== "borrowed") {
         alert("This book is not currently borrowed.");
         return;
     }
 
-    if (String(book.borrowerId) !== String(currentUser.id)) {
+    const borrowerId = book.borrowedBy || book.borrowerId;
+    if (String(borrowerId) !== String(currentUser.id)) {
         alert("You can only return books that you have borrowed.");
         return;
     }
 
     book.status = "available";
+    book.borrowedBy = "";
     book.borrowerId = null;
     book.borrowDate = null;
 

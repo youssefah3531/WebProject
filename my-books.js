@@ -12,7 +12,8 @@ document.addEventListener("DOMContentLoaded", function () {
 function renderMyBooks(currentUser) {
     const books = Storage.getBooks();
     const myBorrowedBooks = books.filter(
-        book => book.status === "borrowed" && String(book.borrowerId) === String(currentUser.id)
+        book => String(book.status || "").toLowerCase() === "borrowed" &&
+                String(book.borrowedBy || book.borrowerId || "") === String(currentUser.id)
     );
 
     const page = document.querySelector(".my-books-page");
@@ -87,18 +88,20 @@ function handleReturn(event) {
     }
 
     const book = Storage.getBookById(bookId);
-    if (!book || book.status !== "borrowed") {
+    if (!book || String(book.status || "").toLowerCase() !== "borrowed") {
         alert("This book is not currently borrowed.");
         return;
     }
 
-    if (String(book.borrowerId) !== String(currentUser.id)) {
+    const borrowerId = book.borrowedBy || book.borrowerId;
+    if (String(borrowerId) !== String(currentUser.id)) {
         alert("You can only return books that you have borrowed.");
         return;
     }
 
     const bookTitle = book.title;
     book.status = "available";
+    book.borrowedBy = "";
     book.borrowerId = null;
     book.borrowDate = null;
 
@@ -116,7 +119,8 @@ function showReturnSuccess(bookTitle) {
     const currentUser = Storage.getCurrentUser();
     const books = Storage.getBooks();
     const myBorrowedBooks = books.filter(
-        book => book.status === "borrowed" && String(book.borrowerId) === String(currentUser.id)
+        book => String(book.status || "").toLowerCase() === "borrowed" &&
+                String(book.borrowedBy || book.borrowerId || "") === String(currentUser.id)
     );
 
     let tableRows = "";
