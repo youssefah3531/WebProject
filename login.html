@@ -28,9 +28,10 @@
 
             <form id="loginForm" novalidate>
                 <div class="form-group">
-                    <label for="username">Username</label>
+                    <label for="username">Username or Email</label>
                     <input type="text" id="username" name="username"
-                           placeholder="Enter your username" autocomplete="username" required>
+                        placeholder="Enter your username or email"
+                        autocomplete="username" required>
                 </div>
 
                 <div class="form-group">
@@ -39,18 +40,12 @@
                            placeholder="Enter your password" autocomplete="current-password" required>
                 </div>
 
-                <div class="form-group">
-                    <label for="accountType">Continue as</label>
-                    <select id="accountType" name="accountType" required>
-                        <option value="User" selected>User</option>
-                        <option value="Admin">Admin (prototype)</option>
-                        <option value="Guest">Guest</option>
-                    </select>
-                </div>
-
                 <button class="primary-button" type="submit">Log In</button>
             </form>
-
+            <button class="primary-button guest-button"
+                    type="button" id="guestLoginBtn">
+                Continue as Guest
+            </button>
             <p class="switch-page">Don't have an account? <a href="signup.html">Create one</a></p>
             <a class="back-link" href="index.html">← Back to Home</a>
         </section>

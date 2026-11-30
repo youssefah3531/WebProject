@@ -23,6 +23,14 @@ document.addEventListener("DOMContentLoaded", function () {
             <li><a href="#" id="logoutBtn">Logout</a></li>
         `;
     }
+    else if (user.role === "guest") {
+
+        linksContainer.innerHTML = `
+            <li><a href="index.html">Home</a></li>
+            <li><a href="books.html">Books</a></li>
+            <li><a href="#" id="logoutBtn">Exit Guest</a></li>
+        `;
+    }
     else {
         linksContainer.innerHTML = `
             <li><a href="index.html">Home</a></li>

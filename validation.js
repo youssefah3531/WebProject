@@ -89,8 +89,11 @@ const Validation = {
         const email = form.querySelector("#email")?.value.trim() || "";
         const password = form.querySelector("#password")?.value || "";
         const confirmPassword = form.querySelector("#confirmPassword")?.value || "";
-        const roleSelect = form.querySelector("#accountType");
+       const roleSelect = form.querySelector("#accountType");
         const role = roleSelect ? roleSelect.value : "User";
+
+        const adminCode =
+            form.querySelector("#adminCode")?.value.trim() || "";
 
         let isValid = true;
 
@@ -126,7 +129,29 @@ const Validation = {
             isValid = false;
         }
 
-        if (!isValid) return { valid: false };
+        if (role.toLowerCase() === "admin") {
+
+        if (this.isEmpty(adminCode)) {
+
+            this.showError(
+                form.querySelector("#adminCode"),
+                "Admin code is required."
+            );
+
+            isValid = false;
+
+        } else if (adminCode !== "0000") {
+
+            this.showError(
+                form.querySelector("#adminCode"),
+                "Incorrect admin code."
+            );
+
+            isValid = false;
+        }
+    }
+
+    if (!isValid) return { valid: false };
 
         return {
             valid: true,
@@ -134,7 +159,8 @@ const Validation = {
                 username,
                 email,
                 password,
-                role: role.toLowerCase() === "admin" ? "admin" : "user"
+                role: role.toLowerCase() === "admin" ? "admin" : "user", 
+                adminCode
             }
         };
     },

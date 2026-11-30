@@ -66,34 +66,39 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 function renderActionArea(book, currentUser) {
+
     const status = String(book.status || "").toLowerCase();
     const isAvailable = status === "available";
 
     if (isAvailable) {
-        if (currentUser) {
+
+        if (currentUser && currentUser.role === "user") {
             return `<button class="borrow-button" type="button">Borrow</button>`;
-        } else {
-            return `
-                <div class="status-note">
-                    <strong>Please log in to borrow this book.</strong>
-                    <a href="login.html">Login</a> or <a href="signup.html">Sign up</a> to continue.
-                </div>
-            `;
         }
-    } else {
-        if (currentUser && String(book.borrowerId || book.borrowedBy) === String(currentUser.id)) {
-            return `
-                <button class="return-button borrow-button" type="button">Return</button>
-            `;
-        } else {
-            return `
-                <div class="status-note">
-                    <strong>This book is currently borrowed.</strong>
-                    It can't be borrowed again until another member returns it.
-                </div>
-            `;
-        }
+
+        return `
+            <div class="status-note">
+                <strong>Only registered users can borrow books.</strong>
+                <a href="login.html">Login</a> or
+                <a href="signup.html">Sign up</a> to continue.
+            </div>
+        `;
     }
+
+    if (
+        currentUser &&
+        currentUser.role === "user" &&
+        String(book.borrowedBy || book.borrowerId) === String(currentUser.id)
+    ) {
+        return `<button class="return-button" type="button">Return</button>`;
+    }
+
+    return `
+        <div class="status-note">
+            <strong>This book is currently borrowed.</strong>
+            It can't be borrowed again until another member returns it.
+        </div>
+    `;
 }
 
 function handleBorrow() {
@@ -101,15 +106,21 @@ function handleBorrow() {
     const bookId = params.get("id");
     const currentUser = Storage.getCurrentUser();
 
-    if (!currentUser) {
-        window.location.href = "login.html";
+    if (!currentUser || currentUser.role !== "user") {
+        alert("Only registered users can borrow books.");
         return;
     }
 
     const book = Storage.getBookById(bookId);
+
+    if (!book) {
+        alert("Book not found.");
+        return;
+    }
+
     const status = String(book.status || "").toLowerCase();
 
-    if (!book || status !== "available") {
+    if (status !== "available") {
         alert("This book is not available for borrowing.");
         return;
     }
@@ -132,8 +143,8 @@ function handleReturn() {
     const bookId = params.get("id");
     const currentUser = Storage.getCurrentUser();
 
-    if (!currentUser) {
-        window.location.href = "login.html";
+    if (!currentUser || currentUser.role !== "user") {
+        alert("Only registered users can return books.");
         return;
     }
 

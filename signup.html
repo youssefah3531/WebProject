@@ -51,17 +51,29 @@
                            placeholder="Enter your password again" minlength="8"
                            autocomplete="new-password" required>
                 </div>
-
                 <div class="form-group">
                     <label for="accountType">Account Type</label>
                     <select id="accountType" name="accountType" required>
                         <option value="User" selected>User</option>
-                        <option value="Admin">Admin (prototype)</option>
+                        <option value="Admin">Admin</option>
                     </select>
-                    <small>Account type is for demonstration only in this prototype.</small>
+                    <small>Select your account type.</small>
                 </div>
 
-                <button class="primary-button" type="submit">Create Account</button>
+                <div class="form-group" id="adminCodeGroup" hidden>
+                    <label for="adminCode">Admin Code</label>
+
+                    <input type="password"
+                        id="adminCode"
+                        name="adminCode"
+                        placeholder="Enter admin code"
+                        inputmode="numeric"
+                        maxlength="4">
+
+                    <small>Required only for administrators.</small>
+                </div>
+
+<button class="primary-button" type="submit">Create Account</button>
             </form>
 
             <p class="switch-page">Already have an account? <a href="login.html">Log in</a></p>

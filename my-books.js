@@ -1,8 +1,11 @@
 document.addEventListener("DOMContentLoaded", function () {
     const currentUser = Storage.getCurrentUser();
 
-    if (!currentUser) {
-        window.location.href = "login.html";
+    if (!currentUser || currentUser.role !== "user") {
+
+        window.location.href =
+            currentUser ? "index.html" : "login.html";
+
         return;
     }
 
@@ -82,8 +85,8 @@ function handleReturn(event) {
     const bookId = event.target.dataset.bookId;
     const currentUser = Storage.getCurrentUser();
 
-    if (!currentUser) {
-        window.location.href = "login.html";
+    if (!currentUser || currentUser.role !== "user") {
+        alert("Only registered users can return books.");
         return;
     }
 

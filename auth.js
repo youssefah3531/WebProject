@@ -30,41 +30,85 @@ const Auth = {
         );
     },
 
-    registerUser({ username, email, password, role }) {
-        
-        if (this.isUsernameTaken(username)) {
-            return { success: false, message: "This username is already taken." };
+    registerUser({ username, email, password, role, adminCode }) {
+
+        const normalizedRole =
+            String(role).toLowerCase() === "admin" ? "admin" : "user";
+
+        if (normalizedRole === "admin" && adminCode !== "0000") {
+            return {
+                success: false,
+                message: "The admin code is incorrect."
+            };
         }
+
+        if (this.isUsernameTaken(username)) {
+            return {
+                success: false,
+                message: "This username is already taken."
+            };
+        }
+
         if (this.isEmailTaken(email)) {
-            return { success: false, message: "This email is already registered." };
+            return {
+                success: false,
+                message: "This email is already registered."
+            };
         }
 
         const newUser = {
             id: Date.now().toString(),
             username: username.trim(),
             email: email.trim().toLowerCase(),
-            password: password, 
-            role: role === "admin" ? "admin" : "user",
+            password: password,
+            role: normalizedRole,
             createdAt: new Date().toISOString()
         };
 
         Storage.addUser(newUser);
-        return { success: true, user: newUser };
-    },
 
-    login(username, password) {
-        const user = this.findUserByUsername(username);
+        return { success: true, user: newUser };
+    },  
+
+    login(usernameOrEmail, password) {
+
+        const loginValue = String(usernameOrEmail || "").trim();
+
+        const user =
+            this.findUserByUsername(loginValue) ||
+            this.findUserByEmail(loginValue);
 
         if (!user) {
-            return { success: false, message: "Invalid username or password." };
+            return {
+                success: false,
+                message: "Invalid username or password."
+            };
         }
 
         if (user.password !== password) {
-            return { success: false, message: "Invalid username or password." };
+            return {
+                success: false,
+                message: "Invalid username or password."
+            };
         }
 
         Storage.setCurrentUser(user);
+
         return { success: true, user };
+    },
+    
+    loginAsGuest() {
+
+        const guestUser = {
+            id: "guest",
+            username: "Guest",
+            email: "",
+            role: "guest"
+        };
+
+        Storage.setCurrentUser(guestUser);
+
+        window.location.href = "index.html";
     },
 
     logout() {
@@ -125,6 +169,27 @@ document.addEventListener("DOMContentLoaded", function () {
     const signupForm = document.getElementById("signupForm");
     if (signupForm) {
         Auth.redirectIfLoggedIn();
+        const roleSelect = signupForm.querySelector("#accountType");
+        const adminCodeGroup = signupForm.querySelector("#adminCodeGroup");
+        const adminCodeInput = signupForm.querySelector("#adminCode");
+
+        function updateAdminCodeVisibility() {
+
+            const isAdmin =
+                roleSelect.value.toLowerCase() === "admin";
+
+            adminCodeGroup.hidden = !isAdmin;
+            adminCodeInput.required = isAdmin;
+
+            if (!isAdmin) {
+                adminCodeInput.value = "";
+                Validation.clearError(adminCodeInput);
+            }
+        }
+
+        roleSelect.addEventListener("change", updateAdminCodeVisibility);
+
+        updateAdminCodeVisibility();
 
         signupForm.addEventListener("submit", function (e) {
             e.preventDefault();
@@ -175,13 +240,10 @@ document.addEventListener("DOMContentLoaded", function () {
             const result = Validation.validateLoginForm(loginForm);
             if (!result.valid) return;
 
-            const accountType = loginForm.querySelector("#accountType")?.value;
-            if (accountType === "Guest") {
-                window.location.href = "index.html";
-                return;
-            }
-
-            const loginResult = Auth.login(result.data.username, result.data.password);
+            const loginResult = Auth.login(
+                result.data.username,
+                result.data.password
+            );
 
             if (!loginResult.success) {
                 Validation.showFormMessage(loginForm, loginResult.message, "error");
@@ -193,6 +255,13 @@ document.addEventListener("DOMContentLoaded", function () {
             setTimeout(() => {
                 Auth.redirectByRole(loginResult.user);
             }, 800);
+        });
+    }
+    const guestLoginBtn = document.getElementById("guestLoginBtn");
+
+    if (guestLoginBtn) {
+        guestLoginBtn.addEventListener("click", function () {
+            Auth.loginAsGuest();
         });
     }
 });

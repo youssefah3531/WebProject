@@ -1053,3 +1053,17 @@ border-color: #e6c98a ;
     background-color: #fdecea;
     color: #a94444;
 }
+.guest-button {
+    margin-top: 12px;
+    background-color: transparent;
+    border: 1px solid #e6c98a;
+    color: #e6c98a;
+}
+
+.guest-button:hover {
+    background-color: rgba(230, 201, 138, 0.12);
+}
+
+.auth-card .form-group[hidden] {
+    display: none;
+}

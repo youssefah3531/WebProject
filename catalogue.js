@@ -10,8 +10,14 @@ document.addEventListener("DOMContentLoaded", function () {
     //   guest (no user)  -> login.html
     //   admin            -> index.html
     // It returns null when it redirects, so we stop the script here.
-    const user = Auth.requireAuth("user");
+    const user = Auth.requireAuth();
+
     if (!user) return;
+
+    if (user.role !== "user" && user.role !== "guest") {
+        window.location.href = "index.html";
+        return;
+    }
 
     // ---------- 2. Get the page elements ----------
     const titleInput = document.getElementById("searchInput");
