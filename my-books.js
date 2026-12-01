@@ -103,7 +103,7 @@ function handleReturn(event) {
     }
 
     const bookTitle = book.title;
-    book.status = "available";
+    book.status = "Available";
     book.borrowedBy = "";
     book.borrowerId = null;
     book.borrowDate = null;

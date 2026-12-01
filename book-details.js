@@ -125,9 +125,9 @@ function handleBorrow() {
         return;
     }
 
-    book.status = "borrowed";
-    book.borrowedBy = currentUser.id; // Changed from borrowerId to borrowedBy to match admin.js
-    book.borrowerId = currentUser.id; // Keep both for safety
+    book.status = "Borrowed";
+    book.borrowedBy = currentUser.id;
+    book.borrowerId = currentUser.id;
     book.borrowDate = new Date().toISOString().split("T")[0];
 
     if (Storage.updateBook(book)) {
