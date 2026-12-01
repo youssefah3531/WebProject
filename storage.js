@@ -1,4 +1,3 @@
-
 const Storage = {
     getUsers() {
         return JSON.parse(localStorage.getItem("users") || "[]");
