@@ -955,3 +955,87 @@ border-color: #e6c98a ;
 .auth-card .form-group[hidden] {
     display: none;
 }
+
+/* ===== Django additions (Youssef - shared layout) ===== */
+
+/* Logout button inside the navbar (Django 5 requires POST for logout) */
+.Links form {
+    display: inline;
+}
+
+.Links .link-button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 18px;
+}
+
+.Links .link-button:hover {
+    color: gold;
+}
+
+/* Django messages (uses the same look as .admin-message) */
+.messages {
+    list-style: none;
+    max-width: 1200px;
+    margin: 20px auto 0;
+    padding: 0 20px;
+}
+
+.messages .admin-message {
+    margin-bottom: 10px;
+}
+
+.admin-message.warning {
+    background-color: #fff4d6;
+    color: #8a6d1d;
+}
+
+.admin-message.info {
+    background-color: #e3f0fb;
+    color: #1d5a8a;
+}
+
+/* Footer shared by all pages */
+.site-footer {
+    background-color: #182c3b;
+    margin-top: 60px;
+    padding: 24px 5px;
+}
+
+.site-footer .foot {
+    max-width: 1200px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    color: #ffffff;
+}
+
+.site-footer .logofoot {
+    color: #ffffff;
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 800;
+    font-size: 22px;
+}
+
+.site-footer .contact {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+
+.site-footer .contact a {
+    color: #e6c98a;
+    text-decoration: none;
+}
+
+.site-footer .contact a:hover {
+    color: gold;
+}

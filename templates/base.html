@@ -1,0 +1,33 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>{% block title %}Book Store{% endblock %}</title>
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+    <header>
+        {% include "_navbar.html" %}
+    </header>
+
+    {# Django messages (success / error / warning / info) #}
+    {% if messages %}
+    <ul class="messages">
+        {% for message in messages %}
+        <li class="admin-message {{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>
