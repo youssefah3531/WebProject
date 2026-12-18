@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Sign Up | Book Store{% endblock %}
+
+{% block content %}
+<main class="auth-page">
+    <section class="auth-card">
+        <h1>Create an Account</h1>
+        <p class="intro">Create your library account to explore and borrow books.</p>
+
+        <form id="signupForm" method="post" action="{% url 'accounts:signup' %}" data-check-username-url="{% url 'accounts:check_username' %}" data-check-email-url="{% url 'accounts:check_email' %}">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+
+            <div class="form-group">
+                <label for="id_username">Username</label>
+                {{ form.username }}
+                {{ form.username.errors }}
+                <small>Use 3-20 English letters, numbers or underscores.</small>
+            </div>
+
+            <div class="form-group">
+                <label for="id_email">Email Address</label>
+                {{ form.email }}
+                {{ form.email.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_password1">Password</label>
+                {{ form.password1 }}
+                {{ form.password1.errors }}
+                <small>At least 8 characters, with uppercase, lowercase and a number.</small>
+            </div>
+
+            <div class="form-group">
+                <label for="id_password2">Confirm Password</label>
+                {{ form.password2 }}
+                {{ form.password2.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_role">Account Type</label>
+                {{ form.role }}
+                {{ form.role.errors }}
+                <small>Select User or Administrator.</small>
+            </div>
+
+            <div class="form-group" id="adminCodeGroup">
+                <label for="id_admin_code">Admin Code</label>
+                {{ form.admin_code }}
+                {{ form.admin_code.errors }}
+                <small>Required only when creating an administrator account.</small>
+            </div>
+
+            <button class="primary-button" type="submit">Create Account</button>
+        </form>
+
+        <p class="switch-page">Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
+        <a class="back-link" href="{% url 'library:home' %}">← Back to Home</a>
+    </section>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/accounts.js' %}" defer></script>
+{% endblock %}

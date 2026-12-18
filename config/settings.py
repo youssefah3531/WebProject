@@ -79,12 +79,20 @@ AUTH_PASSWORD_VALIDATORS = [
      "OPTIONS": {"min_length": 8}},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+    {"NAME": "accounts.validators.StrongPasswordValidator"},
 ]
 
 # ------------------------------------------------------------ Auth redirects
 LOGIN_URL = "accounts:login"            # used by @login_required
 LOGIN_REDIRECT_URL = "library:home"
 LOGOUT_REDIRECT_URL = "accounts:login"
+
+# Preserve the Phase 2 session behavior.
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+
+# The Phase 2 project used a four-digit admin signup code. Override this
+# environment variable outside the local demo; it is checked only on the server.
+ADMIN_SIGNUP_CODE = os.environ.get("ADMIN_SIGNUP_CODE", "0000")
 
 # ----------------------------------------------------- Internationalization
 LANGUAGE_CODE = "en-us"
