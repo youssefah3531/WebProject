@@ -10,8 +10,16 @@ Youssef owns: home + the temporary `placeholder` view.
   Moataz -> admin_books, add_book, edit_book, delete_book
 """
 
+from django.contrib import messages
+from django.db import transaction
 from django.http import HttpResponse
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+
+from accounts.decorators import role_required
+
+from .models import Book
 
 
 # =========================================================== Youssef - Home
@@ -35,13 +43,71 @@ def placeholder(request, *args, **kwargs):
 
 
 # ============================================ Amr - Details / Borrow / Return
-# def book_details(request, pk): ...
-# def borrow_book(request, pk): ...
-# def return_book(request, pk): ...
+@role_required("user")
+def book_details(request, pk):
+    book = get_object_or_404(Book, pk=pk)
+    return render(request, "library/book_details.html", {"book": book})
+
+
+@require_POST
+@role_required("user")
+def borrow_book(request, pk):
+    """Borrow a book with one conditional update so two clicks/users cannot
+    both win the same copy."""
+    book = get_object_or_404(Book, pk=pk)
+
+    with transaction.atomic():
+        updated = Book.objects.filter(pk=pk, status="available").update(
+            status="borrowed",
+            borrowed_by=request.user,
+            borrow_date=timezone.localdate(),
+        )
+        if updated == 0:
+            book.refresh_from_db()
+            if book.borrowed_by_id == request.user.pk:
+                messages.info(request, f"You already have '{book.title}'.")
+            else:
+                messages.error(request, f"'{book.title}' is not available right now.")
+            return redirect("library:book_details", pk=pk)
+
+    book.refresh_from_db()
+    messages.success(request, f"You borrowed '{book.title}'. You can return it from My Borrowed Books.")
+    return redirect("library:my_books")
+
+
+@require_POST
+@role_required("user")
+def return_book(request, pk):
+    """Return a book only if the logged-in user is the current borrower."""
+    book = get_object_or_404(Book, pk=pk)
+
+    with transaction.atomic():
+        updated = Book.objects.filter(
+            pk=pk, status="borrowed", borrowed_by=request.user
+        ).update(status="available", borrowed_by=None, borrow_date=None)
+
+    if updated == 0:
+        if book.borrowed_by_id == request.user.pk:
+            messages.info(request, f"'{book.title}' was already returned.")
+        elif book.borrowed_by_id is None:
+            messages.info(request, f"'{book.title}' is not borrowed.")
+        else:
+            messages.error(request, f"You can return only '{book.title}' if you borrowed it.")
+        return redirect("library:book_details", pk=pk)
+
+    messages.success(request, f"You returned '{book.title}'. Thank you!")
+    return redirect("library:my_books")
 
 
 # ============================================================ Omar - My Books
-# def my_books(request): ...
+@role_required("user")
+def my_books(request):
+    borrowed = (
+        Book.objects.filter(status="borrowed", borrowed_by=request.user)
+        .select_related("borrowed_by")
+        .order_by("-borrow_date", "title")
+    )
+    return render(request, "library/my_books.html", {"books": borrowed})
 
 
 # ============================================== Moataz - Admin dashboard CRUD
