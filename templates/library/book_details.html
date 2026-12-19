@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}{{ book.title }} | Book Details{% endblock %}
+
+{% block content %}
+<div class="details-page">
+    <a class="back-link" href="{% url 'library:catalogue' %}">&larr; Back to catalogue</a>
+
+    <div class="details-card">
+        <div class="book-cover">{{ book.title|truncatechars:24 }}</div>
+        <div class="details-info">
+            <h1>{{ book.title }}</h1>
+
+            {% if book.is_available %}
+                <span class="status-badge available">Available</span>
+            {% else %}
+                <span class="status-badge borrowed">Borrowed</span>
+            {% endif %}
+
+            <dl class="meta-list">
+                <div class="meta-row"><dt>Author</dt><dd>{{ book.author }}</dd></div>
+                <div class="meta-row"><dt>Category</dt><dd>{{ book.get_category_display }}</dd></div>
+                <div class="meta-row"><dt>Status</dt><dd>{{ book.get_status_display }}</dd></div>
+                {% if book.borrowed_by %}
+                    <div class="meta-row"><dt>Borrowed by</dt><dd>{{ book.borrowed_by.username }}</dd></div>
+                    <div class="meta-row"><dt>Borrow date</dt><dd>{{ book.borrow_date }}</dd></div>
+                {% endif %}
+            </dl>
+
+            <div class="description">
+                <h2>Description</h2>
+                <p>{{ book.description }}</p>
+            </div>
+
+            {% if book.is_available %}
+                <form method="post" action="{% url 'library:borrow_book' book.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="borrow-button">Borrow this book</button>
+                </form>
+            {% elif book.borrowed_by_id == request.user.id %}
+                <form method="post" action="{% url 'library:return_book' book.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="borrow-button">Return this book</button>
+                </form>
+            {% else %}
+                <p class="status-note"><strong>Not available</strong>This copy is borrowed. You can still see its details.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

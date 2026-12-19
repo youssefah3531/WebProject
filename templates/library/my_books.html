@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}My Borrowed Books{% endblock %}
+
+{% block content %}
+<div class="my-books-page">
+    <h1 class="page-title">My Borrowed Books</h1>
+
+    {% if books %}
+        <div class="table-wrap">
+            <table class="books-table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Borrow date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in books %}
+                    <tr>
+                        <td><a href="{% url 'library:book_details' book.pk %}">{{ book.title }}</a></td>
+                        <td>{{ book.author }}</td>
+                        <td>{{ book.borrow_date }}</td>
+                        <td><span class="status-badge borrowed">Borrowed</span></td>
+                        <td class="action-cell">
+                            <form method="post" action="{% url 'library:return_book' book.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="return-button">Return</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="catalog-link"><a href="{% url 'library:catalogue' %}">Browse more books</a></div>
+    {% else %}
+        <div class="my-books-state">
+            <div class="empty-state">
+                <h2>You have no borrowed books</h2>
+                <p>When you borrow a book, it will show up here with a Return button.</p>
+                <a href="{% url 'library:catalogue' %}">Browse books</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
