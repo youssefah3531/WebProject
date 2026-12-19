@@ -20,12 +20,12 @@ urlpatterns = [
     path("books/", views.placeholder, name="catalogue"),            # -> views.catalogue
 
     # ---- Amr
-    path("books/<int:pk>/", views.placeholder, name="book_details"),         # -> views.book_details
-    path("books/<int:pk>/borrow/", views.placeholder, name="borrow_book"),   # -> views.borrow_book  (POST)
-    path("books/<int:pk>/return/", views.placeholder, name="return_book"),   # -> views.return_book  (POST)
+    path("books/<int:pk>/", views.book_details, name="book_details"),
+    path("books/<int:pk>/borrow/", views.borrow_book, name="borrow_book"),   # POST
+    path("books/<int:pk>/return/", views.return_book, name="return_book"),   # POST
 
     # ---- Omar
-    path("my-books/", views.placeholder, name="my_books"),          # -> views.my_books
+    path("my-books/", views.my_books, name="my_books"),
 
     # ---- Moataz
     path("manage/", views.placeholder, name="admin_books"),                       # -> views.admin_books
