@@ -17,7 +17,7 @@ urlpatterns = [
     path("", views.home, name="home"),
 
     # ---- Ahmed
-    path("books/", views.placeholder, name="catalogue"),            # -> views.catalogue
+    path("books/", views.catalogue, name="catalogue"),
 
     # ---- Amr
     path("books/<int:pk>/", views.book_details, name="book_details"),

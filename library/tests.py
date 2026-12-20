@@ -194,3 +194,58 @@ class BookDetailsTests(TestCase):
         response = self.client.get(self.url)
         self.assertNotContains(response, "Borrow this book")
         self.assertNotContains(response, "Return this book")
+
+
+class BookCatalogueTests(TestCase):
+    def setUp(self):
+        self.clean_code = Book.objects.create(
+            title="Clean Code", author="Robert C. Martin", category="technology",
+            description="A handbook of software craftsmanship.",
+        )
+        self.dune = Book.objects.create(
+            title="Dune", author="Frank Herbert", category="fiction",
+            description="A science fiction novel.",
+        )
+        self.clean_architecture = Book.objects.create(
+            title="Clean Architecture", author="Robert C. Martin", category="technology",
+        )
+
+    def test_catalogue_displays_all_books_and_count(self):
+        response = self.client.get(reverse("library:catalogue"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["results_count"], 3)
+        self.assertContains(response, "Clean Code")
+        self.assertContains(response, "Dune")
+
+    def test_title_search_is_case_insensitive(self):
+        response = self.client.get(reverse("library:catalogue"), {"title": "CLEAN"})
+        self.assertEqual(response.context["results_count"], 2)
+        self.assertContains(response, "Clean Code")
+        self.assertContains(response, "Clean Architecture")
+        self.assertNotContains(response, "Dune")
+
+    def test_author_search_is_case_insensitive(self):
+        response = self.client.get(reverse("library:catalogue"), {"author": "robert"})
+        self.assertEqual(response.context["results_count"], 2)
+
+    def test_category_search(self):
+        response = self.client.get(reverse("library:catalogue"), {"category": "fiction"})
+        self.assertEqual(response.context["results_count"], 1)
+        self.assertContains(response, "Dune")
+
+    def test_filters_are_combined(self):
+        response = self.client.get(
+            reverse("library:catalogue"),
+            {"title": "clean", "author": "martin", "category": "technology"},
+        )
+        self.assertEqual(response.context["results_count"], 2)
+        response = self.client.get(
+            reverse("library:catalogue"),
+            {"title": "clean", "author": "herbert", "category": "technology"},
+        )
+        self.assertEqual(response.context["results_count"], 0)
+        self.assertContains(response, "No books found")
+
+    def test_empty_search_shows_all_books(self):
+        response = self.client.get(reverse("library:catalogue"), {"title": "", "author": ""})
+        self.assertEqual(response.context["results_count"], 3)

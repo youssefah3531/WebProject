@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Book Catalogue | Book Store{% endblock %}
+
+{% block content %}
+<section class="catalogue-page">
+    <div class="catalogue-heading">
+        <p class="catalogue-eyebrow">DISCOVER YOUR NEXT READ</p>
+        <h1>Book Catalogue</h1>
+        <p>Search our collection by book title, author, or category.</p>
+    </div>
+
+    <form method="get" action="{% url 'library:catalogue' %}" class="catalogue-search">
+        <div class="catalogue-field">
+            <label for="id_title">Title</label>
+            {{ form.title }}
+        </div>
+        <div class="catalogue-field">
+            <label for="id_author">Author</label>
+            {{ form.author }}
+        </div>
+        <div class="catalogue-field">
+            <label for="id_category">Category</label>
+            {{ form.category }}
+        </div>
+        <div class="catalogue-actions">
+            <button type="submit" class="catalogue-search-button">Search</button>
+            <a href="{% url 'library:catalogue' %}" class="catalogue-reset">Clear filters</a>
+        </div>
+    </form>
+
+    <div class="catalogue-results-heading">
+        <h2>Our Books</h2>
+        <p>{{ results_count }} result{{ results_count|pluralize }}</p>
+    </div>
+
+    {% if books %}
+        <div class="catalogue-grid">
+            {% for book in books %}
+                <article class="catalogue-book-card">
+                    <div class="catalogue-book-cover">
+                        <span>{{ book.get_category_display }}</span>
+                        <strong>{{ book.title|truncatechars:34 }}</strong>
+                    </div>
+                    <div class="catalogue-book-info">
+                        <h3>{{ book.title }}</h3>
+                        <p class="catalogue-author">by {{ book.author }}</p>
+                        <div class="catalogue-card-footer">
+                            {% if book.is_available %}
+                                <span class="status-badge available">Available</span>
+                            {% else %}
+                                <span class="status-badge borrowed">Borrowed</span>
+                            {% endif %}
+                            <a href="{% url 'library:book_details' book.pk %}">View details</a>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="catalogue-empty-state">
+            <h2>No books found</h2>
+            <p>We couldn't find books matching your search. Try another title, author, or category.</p>
+            <a href="{% url 'library:catalogue' %}">Show all books</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

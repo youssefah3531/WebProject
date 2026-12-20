@@ -19,6 +19,7 @@ from django.views.decorators.http import require_POST
 
 from accounts.decorators import role_required
 
+from .forms import BookSearchForm
 from .models import Book
 
 
@@ -39,7 +40,29 @@ def placeholder(request, *args, **kwargs):
 
 
 # ============================================================ Ahmed - Catalogue
-# def catalogue(request): ...
+def catalogue(request):
+    """Display all books, optionally filtered by title, author and category."""
+    form = BookSearchForm(request.GET or None)
+    books = Book.objects.select_related("borrowed_by").all()
+
+    if form.is_valid():
+        title = form.cleaned_data.get("title")
+        author = form.cleaned_data.get("author")
+        category = form.cleaned_data.get("category")
+
+        if title:
+            books = books.filter(title__icontains=title.strip())
+        if author:
+            books = books.filter(author__icontains=author.strip())
+        if category:
+            books = books.filter(category__icontains=category)
+
+    books = books.order_by("title", "author")
+    return render(
+        request,
+        "library/catalogue.html",
+        {"form": form, "books": books, "results_count": books.count()},
+    )
 
 
 # ============================================ Amr - Details / Borrow / Return
