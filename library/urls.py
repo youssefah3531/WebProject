@@ -28,8 +28,8 @@ urlpatterns = [
     path("my-books/", views.my_books, name="my_books"),
 
     # ---- Moataz
-    path("manage/", views.placeholder, name="admin_books"),                       # -> views.admin_books
-    path("manage/add/", views.placeholder, name="add_book"),                      # -> views.add_book
-    path("manage/<int:pk>/edit/", views.placeholder, name="edit_book"),           # -> views.edit_book
-    path("manage/<int:pk>/delete/", views.placeholder, name="delete_book"),       # -> views.delete_book
+    path("manage/books/", views.admin_books, name="admin_books"),
+    path("manage/books/new/", views.add_book, name="add_book"),
+    path("manage/books/<int:pk>/edit/", views.edit_book, name="edit_book"),
+    path("manage/books/<int:pk>/delete/", views.delete_book, name="delete_book"),
 ]

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}{% if book %}Edit Book{% else %}Add Book{% endif %} | Book Store{% endblock %}
+
+{% block content %}
+<main class="add-main">
+    <div class="add-card">
+        <h2>{% if book %}Edit Book{% else %}Add Book{% endif %}</h2>
+
+        <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            <div class="book-info">
+                {% for field in form %}
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {{ field.errors }}
+                {% endfor %}
+            </div>
+            <div class="buttons">
+                <a href="{% url 'library:admin_books' %}">Cancel</a>
+                <button type="submit">Save</button>
+            </div>
+        </form>
+    </div>
+</main>
+{% endblock %}

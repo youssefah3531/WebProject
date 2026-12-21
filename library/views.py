@@ -12,14 +12,15 @@ Youssef owns: home + the temporary `placeholder` view.
 
 from django.contrib import messages
 from django.db import transaction
+from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods, require_POST
 
 from accounts.decorators import role_required
 
-from .forms import BookSearchForm
+from .forms import AdminBookSearchForm, BookForm, BookSearchForm
 from .models import Book
 
 
@@ -134,7 +135,73 @@ def my_books(request):
 
 
 # ============================================== Moataz - Admin dashboard CRUD
-# def admin_books(request): ...
-# def add_book(request): ...
-# def edit_book(request, pk): ...
-# def delete_book(request, pk): ...
+@role_required("admin")
+def admin_books(request):
+    form = AdminBookSearchForm(request.GET or None)
+    books = Book.objects.select_related("borrowed_by").order_by("pk")
+    query = ""
+
+    if form.is_valid():
+        query = form.cleaned_data["q"]
+    if query:
+        match = (
+            Q(title__icontains=query)
+            | Q(author__icontains=query)
+            | Q(category__icontains=query)
+        )
+        book_id = query.lstrip("#")
+        if book_id.isdecimal() and len(book_id) < 19:
+            match |= Q(pk=int(book_id))
+        books = books.filter(match)
+
+    return render(
+        request,
+        "library/admin_books.html",
+        {"form": form, "books": books, "query": query},
+    )
+
+
+@role_required("admin")
+def add_book(request):
+    form = BookForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        book = form.save()  # status defaults to Available
+        messages.success(request, f"'{book.title}' was added.")
+        return redirect("library:admin_books")
+    return render(request, "library/book_form.html", {"form": form})
+
+
+@role_required("admin")
+def edit_book(request, pk):
+    book = get_object_or_404(Book, pk=pk)
+    form = BookForm(request.POST or None, instance=book)
+    if request.method == "POST" and form.is_valid():
+        book = form.save(commit=False)
+        # Save only the form fields, so status/borrower are never overwritten.
+        book.save(update_fields=BookForm.Meta.fields)
+        messages.success(request, f"'{book.title}' was updated.")
+        return redirect("library:admin_books")
+    return render(request, "library/book_form.html", {"form": form, "book": book})
+
+
+@require_http_methods(["GET", "POST"])
+@role_required("admin")
+def delete_book(request, pk):
+    """GET shows the confirmation page; only POST deletes."""
+    book = get_object_or_404(Book, pk=pk)
+    refusal = f"'{book.title}' can't be deleted because it is currently borrowed."
+
+    if not book.is_available:
+        messages.error(request, refusal)
+        return redirect("library:admin_books")
+
+    if request.method == "POST":
+        # Conditional delete: safe if a user borrows the book at the same moment.
+        deleted, _ = Book.objects.filter(pk=pk, status=Book.Status.AVAILABLE).delete()
+        if deleted:
+            messages.success(request, f"'{book.title}' was deleted.")
+        else:
+            messages.error(request, refusal)
+        return redirect("library:admin_books")
+
+    return render(request, "library/book_confirm_delete.html", {"book": book})

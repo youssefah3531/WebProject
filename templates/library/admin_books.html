@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<main class="dashboard">
+    <h1>Books List</h1>
+    <div class="controls">
+        <form method="get" action="{% url 'library:admin_books' %}" class="admin-search">
+            {{ form.q }}
+            {{ form.q.errors }}
+        </form>
+        <a href="{% url 'library:add_book' %}" class="add-btn">Add New Book +</a>
+    </div>
+
+    {% if query %}
+    <p class="results-count">
+        {{ books|length }} result{{ books|length|pluralize }} |
+        <a href="{% url 'library:admin_books' %}">Clear search</a>
+    </p>
+    {% endif %}
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Book ID</th>
+                <th>Book Title</th>
+                <th>Category</th>
+                <th>Author</th>
+                <th>Status</th>
+                <th>Borrower</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for book in books %}
+            <tr>
+                <td>#{{ book.pk }}</td>
+                <td>{{ book.title }}</td>
+                <td>{{ book.get_category_display }}</td>
+                <td>{{ book.author }}</td>
+                <td><span class="{{ book.status }}">{{ book.get_status_display }}</span></td>
+                <td>{{ book.borrowed_by.username|default:"—" }}</td>
+                <td>
+                    <a href="{% url 'library:edit_book' book.pk %}">Edit</a>
+                    <form method="get" action="{% url 'library:delete_book' book.pk %}" class="inline-form">
+                        <button type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7">No books found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</main>
+{% endblock %}

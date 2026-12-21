@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Book | Book Store{% endblock %}
+
+{% block content %}
+<main class="add-main">
+    <div class="add-card">
+        <h2>Delete Book</h2>
+        <p>Delete "{{ book.title }}" by {{ book.author }}?
+            It will be deleted permanently and this action can't be undone.</p>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="buttons">
+                <a href="{% url 'library:admin_books' %}">Cancel</a>
+                <button type="submit">Delete</button>
+            </div>
+        </form>
+    </div>
+</main>
+{% endblock %}
